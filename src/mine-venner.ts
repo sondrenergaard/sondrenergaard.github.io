@@ -1,8 +1,10 @@
 // ~*~ MINE VENNER ~*~
 // Lim inn lenken til vennenes nettsider, én per linje, mellom anførselstegn
 // og med komma bak. Rekkefølgen her er rekkefølgen på siden.
-export const MINE_VENNER: string[] = [
-  "https://anastasia-netlifecity.netlify.app/",
+// Vil du bruke et eget profilbilde for en venn, legg bildet i public/venner/
+// og skriv { url: "https://...", bilde: "/venner/navn.png" } i stedet for bare lenken.
+export const MINE_VENNER: (string | { url: string; bilde?: string })[] = [
+  { url: "https://anastasia-netlifecity.netlify.app/", bilde: "/venner/anastasia.png" },
 ];
 
 export interface Friend {
@@ -100,7 +102,11 @@ const getFriend = async (url: string): Promise<Friend> => {
 
 export const getFriends = () =>
   Promise.all(
-    MINE_VENNER.map((u) => u.trim())
-      .filter(Boolean)
-      .map(getFriend),
+    MINE_VENNER.map((v) => (typeof v === "string" ? { url: v } : v))
+      .map((v) => ({ ...v, url: v.url.trim() }))
+      .filter((v) => v.url)
+      .map(async ({ url, bilde }) => {
+        const friend = await getFriend(url);
+        return bilde ? { ...friend, avatar: bilde } : friend;
+      }),
   );
