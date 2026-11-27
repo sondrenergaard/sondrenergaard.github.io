@@ -2,7 +2,7 @@
 // Lim inn lenken til vennenes nettsider, én per linje, mellom anførselstegn
 // og med komma bak. Rekkefølgen her er rekkefølgen på siden.
 export const MINE_VENNER: string[] = [
-  // "https://eksempel.no",
+  "https://anastasia-netlifecity.netlify.app/",
 ];
 
 export interface Friend {
