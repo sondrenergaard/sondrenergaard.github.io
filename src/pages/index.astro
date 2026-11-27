@@ -1,0 +1,177 @@
+---
+import { render } from "astro:content";
+import { getPosts } from "../posts";
+import Layout from "../layouts/Layout.astro";
+import { Image } from "astro:assets";
+import header from "../assets/header-2.gif";
+import snowglobe from "../assets/header-3.gif";
+import avatar from "../assets/avatar.gif";
+import { getSpin } from "../dagens-spin";
+import { getFriends } from "../mine-venner";
+
+const posts = await getPosts();
+const [spin, friends] = await Promise.all([getSpin(), getFriends()]);
+---
+
+<Layout title="Sondre" description="wøyyyyy halla">
+  <header class="-mx-2 -mt-4 mb-4 px-2 py-4 bg-black text-white">
+    <div class="flex flex-wrap items-center gap-4 pb-4">
+      <Image
+        src={header}
+        alt="Animasjon: «What's up?» med en hvit, spøkelsesaktig maske og en kvinne som roper inn i en telefon"
+        loading="eager"
+      />
+      <Image
+        src={snowglobe}
+        alt="En snøkule med en svart hund som ser opp mot snøfnuggene"
+        height={200}
+        loading="eager"
+      />
+    </div>
+    <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
+    <div>
+    <div class="inline-flex items-center gap-4 p-3 border-2 border-white">
+      <Image src={avatar} alt="Avatar: et hundefjes" loading="eager" />
+      <h1 class="m-0 text-white">Sondre</h1>
+    </div>
+    <p
+      class="mb-0 text-lime"
+      style="text-shadow: 0 0 4px #ccff33, 0 0 10px #ccff33, 0 0 20px #99ff00"
+    >
+      wøyyyyy halla
+    </p>
+
+    <section
+      aria-labelledby="dagens-spin"
+      class="mt-4 max-w-xs bg-paper text-ink border-2 border-t-white border-l-white border-b-black border-r-black"
+    >
+      <h2
+        id="dagens-spin"
+        class="m-0 px-2 py-1 bg-wine text-white text-lg font-stencil font-bold tracking-wide"
+      >
+        ~*~ dagens spin ~*~
+      </h2>
+      <div class="flex items-center gap-3 p-2">
+        {spin?.cover ? (
+          <img
+            src={spin.cover}
+            alt={`Cover: ${spin.title ?? "dagens spin"}`}
+            width="96"
+            height="96"
+            class="border-2 border-t-black border-l-black border-b-white border-r-white"
+          />
+        ) : (
+          <div class="w-24 h-24 shrink-0 grid place-items-center bg-black text-lime text-2xl border-2 border-t-black border-l-black border-b-white border-r-white">
+            ♫
+          </div>
+        )}
+        <div class="text-sm">
+          {spin ? (
+            <>
+              <p class="m-0 font-bold">{spin.title ?? "dagens spin"}</p>
+              {spin.artist && <p class="m-0">{spin.artist}</p>}
+              {(spin.kind || spin.released) && (
+                <p class="m-0 text-xs">
+                  {[
+                    spin.kind,
+                    spin.released?.toLocaleDateString("no", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                      timeZone: "UTC",
+                    }),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )}
+              <p class="mt-2 mb-0">
+                <a href={spin.url} target="_blank" rel="noopener">
+                  » hør på Spotify «
+                </a>
+              </p>
+            </>
+          ) : (
+            <p class="m-0 italic">ingen spin i dag ...</p>
+          )}
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <aside
+      aria-labelledby="mine-venner"
+      class="self-start bg-paper text-ink border-2 border-t-white border-l-white border-b-black border-r-black"
+    >
+      <h2
+        id="mine-venner"
+        class="m-0 px-2 py-1 bg-wine text-white text-lg font-stencil font-bold tracking-wide"
+      >
+        ~*~ mine venner ~*~
+      </h2>
+      {friends.length ? (
+        <ul class="m-0 p-2 list-none space-y-2">
+          {friends.map((friend) => (
+            <li class="flex gap-2 items-start">
+              <a
+                href={friend.url}
+                target="_blank"
+                rel="noopener"
+                class="shrink-0"
+                aria-hidden="true"
+                tabindex="-1"
+              >
+                {friend.avatar ? (
+                  <img
+                    src={friend.avatar}
+                    alt=""
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    class="w-12 h-12 object-cover bg-black border-2 border-t-black border-l-black border-b-white border-r-white"
+                  />
+                ) : (
+                  <span class="w-12 h-12 grid place-items-center bg-black text-lime border-2 border-t-black border-l-black border-b-white border-r-white">
+                    ☺
+                  </span>
+                )}
+              </a>
+              <div class="min-w-0 text-sm">
+                <a href={friend.url} target="_blank" rel="noopener" class="font-bold break-words">
+                  {friend.name}
+                </a>
+                {friend.description && (
+                  <p class="m-0 text-xs break-words">{friend.description}</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="m-0 p-2 text-sm italic">ingen venner her ennå ...</p>
+      )}
+    </aside>
+    </div>
+  </header>
+
+  <h2>Siste innlegg</h2>
+  <div class="space-y-1">
+    {posts.map(async (post) => {
+      const { Content } = await render(post);
+      const { title, pubDate } = post.data;
+      return (
+        <article
+          id={post.id}
+          class="p-2 bg-linear-to-t from-paper to-white/50 border shadow"
+        >
+          <h3 class="m-0">{title}</h3>
+          <time datetime={pubDate.toISOString()}>
+            {pubDate.toLocaleDateString("no", { timeZone: "Europe/Oslo" })}
+          </time>
+
+          <Content />
+        </article>
+      );
+    })}
+  </div>
+</Layout>
